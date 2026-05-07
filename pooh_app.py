@@ -14,6 +14,9 @@ from tkinter import ttk
 from flight_bear import FlightBear
 from signal_pid import SignalPID
 
+from camera_qr import QRScanner
+
+import queue
 
 class SignalApp:
     """应用主界面类。
@@ -43,6 +46,47 @@ class SignalApp:
         self._build_ui()
         self._update_view()
 
+        # 新增：QR 扫描器
+        self.scanner = QRScanner(camera_id=0)
+        self._check_qr_commands()                # 开始轮询命令
+        self.root.protocol("WM_DELETE_WINDOW", self._on_closing)
+        # 可以自动开始扫描，或由按钮触发
+        # self.scanner.start()
+
+    # 新增方法
+    def toggle_scanner(self):
+        if not self.scanner._running:
+            try:
+                self.scanner.start()
+            except RuntimeError as e:
+                print(e)
+        else:
+            self.scanner.stop()
+
+    def _check_qr_commands(self):
+        try:
+            while True:
+                cmd = self.scanner.command_queue.get_nowait()
+                self._execute_qr_command(cmd)
+        except queue.Empty:
+            pass
+        self.root.after(200, self._check_qr_commands)
+
+    def _execute_qr_command(self, cmd: str):
+        cmd = cmd.upper().strip()
+        if cmd == "SUN":
+            self.set_sun_mode()
+        elif cmd == "CLOUD":
+            self.set_cloud_mode()
+        elif cmd == "START":
+            self.start()
+        elif cmd == "STOP":
+            self.reset()
+
+    def _on_closing(self):
+        self.scanner.stop()
+        self.root.destroy()
+
     def _build_ui(self) -> None:
         """创建窗口中的所有控件和画布图元。"""
         frame = ttk.Frame(self.root, padding=12)
@@ -57,7 +101,8 @@ class SignalApp:
 
         ttk.Button(frame, text="Start", command=self.start).grid(row=1, column=0, pady=10, sticky="ew")
         ttk.Button(frame, text="Step", command=self.step_once).grid(row=1, column=1, pady=10, sticky="ew")
-        ttk.Button(frame, text="Reset", command=self.reset).grid(row=1, column=2, columnspan=2, pady=10, sticky="ew")
+        ttk.Button(frame, text="Reset", command=self.reset).grid(row=1, column=2, pady=10, sticky="ew")
+        ttk.Button(frame, text="Scan QR", command=self.toggle_scanner).grid(row=1, column=3, pady=10, sticky="ew")
 
         ttk.Label(frame, textvariable=self.status_var).grid(row=2, column=0, columnspan=4, sticky="w", pady=10)
 
@@ -81,7 +126,7 @@ class SignalApp:
         self.height_text = self.bar.create_text(22, 490, text="0.0 m", anchor="w", fill="#1c355e")
 
         self.bear_parts = self._create_bear(center_x=180, center_y=500)
-
+        
     def _create_cloud(self, center_x: float, center_y: float) -> list[int]:
         """在画布上创建云朵，并返回图元 ID 列表。"""
         parts = [
