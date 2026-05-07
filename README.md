@@ -9,43 +9,33 @@ then visualizes the result in a Tkinter GUI.
 - Simple vertical dynamics model (`height`, `velocity`, `mass`)
 - PID-based control to move height toward a target setpoint
 - Interactive Tkinter interface with:
-	- Start / Step / Reset controls
-	- SUN / CLOUD mode switching
-	- Animated bear position on a vertical scene
-	- Real-time status text (height, velocity, control output, mode)
+  - Start / Step / Reset controls
+  - SUN / CLOUD mode switching
+  - Animated bear position on a vertical scene
+  - Real-time status text (height, velocity, control output, mode)
+- **QR-code command input** via live camera:
+  - Scan QR codes to trigger `START`, `STOP`, `SUN`, or `CLOUD` commands
+  - Live camera preview embedded in the GUI
+  - Background scanning thread keeps the GUI responsive
 - Unit tests using `pytest`
 
 ## Project Structure
 
-- `flight_bear.py`: vertical motion model (`FlightBear`)
-- `signal_pid.py`: PID controller (`SignalPID`)
-- `pooh_app.py`: Tkinter GUI entry point
-- `test_signal_bear.py`: automated tests
-- `requirements.txt`: Python dependency list
+- `flight_bear.py` – vertical motion model (`FlightBear`)
+- `signal_pid.py` – PID controller (`SignalPID`)
+- `pooh_app.py` – Tkinter GUI entry point (main application)
+- `camera_qr.py` – camera / QR-code scanner (`QRScanner`)
+- `test_signal_bear.py` – automated tests
+- `generate_qr.py` – helper script to generate QR-code images (optional)
+- `requirements.txt` – Python dependency list
 
 ## Requirements
 
 - Python 3.10+
+- A working webcam (for QR scanning)
 - Dependencies listed in `requirements.txt`
 
 Install dependencies:
 
 ```bash
 pip install -r requirements.txt
-```
-
-## Run the App
-
-```bash
-python pooh_app.py
-```
-
-## Run Tests
-
-```bash
-pytest
-```
-
-## Notes
-
-The controller and physics are simplified for clarity, not for high-fidelity simulation.
